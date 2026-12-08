@@ -1,0 +1,52 @@
+networks:
+  dash-net:
+    name: dash-net
+    driver: bridge
+
+volumes:
+  caddy-data:
+  caddy-config:
+
+services:
+  vayzur-dash:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VERSION: ${VERSION:-dev}
+    image: vayzur-dash
+    networks:
+      - dash-net
+    volumes:
+      - /var/lib/vayzur-dash:/var/lib/vayzur-dash
+    env_file:
+      - .env
+    deploy:
+      mode: replicated
+      replicas: 3
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+        reservations:
+          cpus: '0.25'
+          memory: 64M
+
+  caddy:
+    image: caddy:alpine
+    container_name: caddy
+    restart: unless-stopped
+    depends_on:
+      - vayzur-dash
+    networks:
+      - dash-net
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config

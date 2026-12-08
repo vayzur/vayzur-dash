@@ -1,0 +1,32 @@
+networks:
+  dash-net:
+    name: dash-net
+    driver: bridge
+
+services:
+  vayzur-dash:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        VERSION: ${VERSION:-dev}
+    image: vayzur-dash
+    ports:
+      - "127.0.0.1:${VAYZUR_DASH_LISTEN_PORT}:${VAYZUR_DASH_LISTEN_PORT}"
+    networks:
+      - dash-net
+    volumes:
+      - /var/lib/vayzur-dash:/var/lib/vayzur-dash
+    env_file:
+      - .env
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 128M
+        reservations:
+          cpus: '0.25'
+          memory: 64M

@@ -1,0 +1,10 @@
+{{ define "content" }}
+<h1 class="text-4xl font-extrabold leading-[0.95] tracking-tight sm:text-5xl">Your account number.</h1>
+
+<p class="mt-10 select-all rounded-2xl border border-volt/30 bg-volt/5 px-4 py-6 text-center text-[clamp(1.25rem,6.2vw,2.25rem)] font-extrabold tabular-nums tracking-[0.06em] text-volt">{{ .Account }}</p>
+
+<p class="mt-6 text-lg leading-relaxed text-zinc-400">Save it now. We keep only a hash of it, so we cannot show it again or recover it. Lose it and you cannot log in.</p>
+
+<a href="/"
+  class="mt-8 grid h-12 place-items-center rounded-xl bg-volt font-bold text-ink transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">I saved it, continue</a>
+{{ end }}

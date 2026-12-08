@@ -1,0 +1,49 @@
+{{ define "action" }}
+<form method="post" action="/logout">
+  <button type="submit" aria-label="Log out" title="Log out"
+    class="grid size-10 place-items-center rounded-xl border border-white/10 text-zinc-400 transition-colors hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt">
+    <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+  </button>
+</form>
+{{ end }}
+
+{{ define "content" }}
+{{ if .Error }}
+<p role="alert" class="rounded-2xl border border-lag/30 bg-lag/10 px-5 py-4 text-lag">{{ .Error }}</p>
+{{ else }}
+<ul class="space-y-3">
+  {{ range .Nodes }}
+  <li class="flex items-center justify-between gap-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+    <div class="flex min-w-0 items-center gap-3">
+      {{ if .Region }}<img src="{{ .FlagURL }}" alt="{{ .Region }}" width="32" height="32" loading="lazy" class="size-8 shrink-0 rounded-full bg-white/10">{{ end }}
+      <span class="truncate text-lg font-extrabold uppercase tracking-wide">{{ .Name }}</span>
+    </div>
+
+    <div class="flex shrink-0 gap-2">
+      <a href="/config/{{ .Name }}?obfs=false" aria-label="Download WireGuard config for {{ .Name }}" title="WireGuard"
+        class="grid size-10 place-items-center rounded-xl border border-white/10 text-zinc-300 transition-colors hover:border-volt hover:bg-volt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt">
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
+      </a>
+      <a href="/config/{{ .Name }}?obfs=true" aria-label="Download obfuscated AmneziaWG config for {{ .Name }}" title="Obfuscated, AmneziaWG"
+        class="grid size-10 place-items-center rounded-xl border border-white/10 text-zinc-300 transition-colors hover:border-volt hover:bg-volt hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt">
+        <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3.1 7.7 7.5 9.5 4.4-1.8 7.5-5.1 7.5-9.5V6z"/><path d="M12 8.5v6"/><path d="m9.5 12.5 2.5 2.5 2.5-2.5"/></svg>
+      </a>
+    </div>
+  </li>
+  {{ else }}
+  <li class="px-1 text-zinc-500">No nodes yet.</li>
+  {{ end }}
+</ul>
+
+<div class="mt-6 flex flex-wrap gap-x-6 gap-y-2 px-1 text-sm text-zinc-500">
+  <span class="flex items-center gap-2">
+    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
+    WireGuard
+  </span>
+  <span class="flex items-center gap-2">
+    <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 6v5.5c0 4.4 3.1 7.7 7.5 9.5 4.4-1.8 7.5-5.1 7.5-9.5V6z"/><path d="M12 8.5v6"/><path d="m9.5 12.5 2.5 2.5 2.5-2.5"/></svg>
+    Obfuscated, for AmneziaWG
+  </span>
+</div>
+{{ end }}
+{{ end }}
