@@ -1,0 +1,76 @@
+{{ define "action" }}
+<form method="post" action="/logout">
+  <button type="submit" aria-label="Log out" title="Log out"
+    class="grid size-10 place-items-center rounded-xl border border-white/10 text-zinc-400 transition-colors hover:border-white/30 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-volt">
+    <svg viewBox="0 0 24 24" class="size-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+  </button>
+</form>
+{{ end }}
+
+{{ define "navigation" }}{{ template "nav" "usage" }}{{ end }}
+
+{{/* Number and unit. The number takes the font size of the parent, the unit stays small. */}}
+{{ define "size" }}<span class="font-extrabold tabular-nums">{{ .Value }}</span><span class="ml-1 text-sm font-bold text-zinc-400">{{ .Unit }}</span>{{ end }}
+
+{{ define "unlimited" }}<svg viewBox="0 0 24 24" class="inline-block size-[1em] align-[-0.1em]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16c5 0 7-8 12-8a4 4 0 0 1 0 8c-5 0-7-8-12-8a4 4 0 1 0 0 8"/></svg><span class="ml-2 text-sm font-bold text-zinc-400">Unlimited</span>{{ end }}
+
+{{ define "content" }}
+{{ if .Error }}
+<p role="alert" class="rounded-2xl border border-lag/30 bg-lag/10 px-5 py-4 text-lag">{{ .Error }}</p>
+{{ else }}
+{{ with .Peer }}
+<div class="space-y-3">
+
+  <section class="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-6">
+    <p class="text-sm font-semibold text-zinc-500">Used</p>
+    <p class="mt-2 flex flex-wrap items-baseline gap-x-3 text-5xl sm:text-6xl">
+      <span class="{{ if .Full }}text-lag{{ end }}">{{ template "size" .TotalSize }}</span>
+      <span class="text-3xl sm:text-4xl"><span class="mr-3 text-lg font-semibold text-zinc-500">of</span>{{ if .Max }}{{ template "size" .MaxSize }}{{ else }}{{ template "unlimited" }}{{ end }}</span>
+    </p>
+    {{ if .Max }}
+    <div role="progressbar" aria-label="Quota used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ .Percent }}"
+      class="mt-5 h-2 overflow-hidden rounded-full bg-white/10">
+      <div class="h-full rounded-full {{ if .Full }}bg-lag{{ else }}bg-volt{{ end }}" style="width: {{ .Percent }}%"></div>
+    </div>
+    {{ end }}
+  </section>
+
+  <div class="grid grid-cols-2 gap-3">
+    <section class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+      <p class="flex items-center gap-2 text-sm font-semibold text-zinc-500">
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg>
+        Upload
+      </p>
+      <p class="mt-2 text-2xl sm:text-3xl">{{ template "size" .SendSize }}</p>
+    </section>
+
+    <section class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+      <p class="flex items-center gap-2 text-sm font-semibold text-zinc-500">
+        <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
+        Download
+      </p>
+      <p class="mt-2 text-2xl sm:text-3xl">{{ template "size" .RecvSize }}</p>
+    </section>
+  </div>
+
+  <section class="flex items-center justify-between gap-4 rounded-2xl border p-4 sm:p-5 {{ if .Expired }}border-lag/30 bg-lag/10{{ else }}border-white/10 bg-white/[0.03]{{ end }}">
+    <p class="flex items-center gap-2 text-sm font-semibold text-zinc-500">
+      <svg viewBox="0 0 24 24" class="size-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+      Time left
+    </p>
+    <p class="text-2xl sm:text-3xl">
+      {{ if not .Expire }}{{ template "unlimited" }}
+      {{ else if .Expired }}<span class="font-extrabold text-lag">Expired</span>
+      {{ else }}<span class="font-extrabold tabular-nums">{{ .Days }}</span><span class="ml-1 text-sm font-bold text-zinc-400">{{ if eq .Days 1 }}day{{ else }}days{{ end }}</span>{{ end }}
+    </p>
+  </section>
+
+  {{ if .Blocked }}
+  <a href="/#"
+    class="grid h-12 place-items-center rounded-xl bg-volt font-bold text-ink transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">Upgrade</a>
+  {{ end }}
+
+</div>
+{{ end }}
+{{ end }}
+{{ end }}

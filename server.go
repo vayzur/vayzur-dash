@@ -25,6 +25,9 @@ import (
 )
 
 const (
+	MB = 1000 * 1000
+	GB = 1000 * 1000 * 1000
+
 	cookieName = "vayzur_session"
 	sessionTTL = 30 * 24 * time.Hour
 )
@@ -48,6 +51,11 @@ type indexData struct {
 	Error string
 }
 
+type usageData struct {
+	Peer  *Peer
+	Error string
+}
+
 type loginData struct {
 	Error string
 }
@@ -63,7 +71,7 @@ type configData struct {
 
 func NewServer(cfg *Config, store *Store, client *Client) (*Server, error) {
 	pages := map[string]*template.Template{}
-	for _, name := range []string{"index.html", "login.html", "account.html", "limit.html"} {
+	for _, name := range []string{"index.html", "usage.html", "login.html", "account.html", "limit.html"} {
 		page, err := template.ParseFS(htmlFS, "html/layout.html", "html/"+name)
 		if err != nil {
 			return nil, err
@@ -90,6 +98,7 @@ func (s *Server) Routes() http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /{$}", s.auth(s.index))
+	mux.HandleFunc("GET /usage", s.auth(s.usage))
 	mux.HandleFunc("GET /config/{name}", s.auth(s.config))
 	mux.HandleFunc("GET /login", s.loginPage)
 	mux.Handle("POST /login", s.limit("login", rate.Every(12*time.Second), 5)(http.HandlerFunc(s.login)))
@@ -110,6 +119,23 @@ func (s *Server) index(w http.ResponseWriter, r *http.Request, user *User) {
 		return
 	}
 	s.render(w, "index.html", http.StatusOK, indexData{Nodes: nodes})
+}
+
+func (s *Server) usage(w http.ResponseWriter, r *http.Request, user *User) {
+	if user.PeerID == "" {
+		http.Redirect(w, r, "/", http.StatusSeeOther)
+		return
+	}
+
+	peer, err := s.client.GetPeer(r.Context(), user.PeerID)
+	if err != nil {
+		log.Println("get peer:", err)
+		s.render(w, "usage.html", http.StatusBadGateway, usageData{Error: "Usage is not available right now. Try again soon."})
+		return
+	}
+
+	w.Header().Set("Cache-Control", "no-store")
+	s.render(w, "usage.html", http.StatusOK, usageData{Peer: peer})
 }
 
 func (s *Server) loginPage(w http.ResponseWriter, r *http.Request) {
@@ -148,7 +174,10 @@ func (s *Server) register(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// An empty peer is enough, the control plane fills it.
-	peer, err := s.client.CreatePeer(r.Context(), &Peer{})
+	peer, err := s.client.CreatePeer(r.Context(), &Peer{
+		Max:    1 * GB,
+		Expire: time.Now().AddDate(0, 0, 3).Unix(),
+	})
 	if err != nil {
 		log.Println("create peer:", err)
 		s.render(w, "login.html", http.StatusBadGateway, loginData{Error: "Could not create the account. Try again."})

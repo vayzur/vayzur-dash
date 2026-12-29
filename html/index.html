@@ -7,6 +7,8 @@
 </form>
 {{ end }}
 
+{{ define "navigation" }}{{ template "nav" "nodes" }}{{ end }}
+
 {{ define "content" }}
 {{ if .Error }}
 <p role="alert" class="rounded-2xl border border-lag/30 bg-lag/10 px-5 py-4 text-lag">{{ .Error }}</p>
